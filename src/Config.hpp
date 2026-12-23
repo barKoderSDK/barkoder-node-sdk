@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <memory>
 #include "SpecificConfigs.hpp"
 
 namespace NSBarkoder {
@@ -115,6 +116,12 @@ public:
     static std::string GetDeviceId();
     
     /**
+     * @brief Retrieves license information as a map of string key-value pairs.
+     * @return A map containing license information (keyStatus, keyError, keyExpirationDate, licenseIdentifier, currentStatus, currentError, currentExpirationDate, isValid).
+     */
+    static std::map<std::string, std::string> GetLicenseInfo();
+    
+    /**
      * @brief Sets a global option.
      * @param option The global option to set.
      * @param value The value to set for the option.
@@ -136,6 +143,7 @@ public:
      * @return The result of setting the option.
      */
     int SetCustomOption(std::string option, int value);
+    static int SetCustomOptionGlobal(std::string option, int value);
     
     /**
      * @brief Gets the value of a custom option.
@@ -144,14 +152,29 @@ public:
      */
     int GetCustomOption(std::string option);
 
+    /**
+     * @brief Sets a custom option whose value is text (a folder, a JSON document, ...): the text counterpart of
+     * SetCustomOption. The value is kept by this Config.
+     * @param option The custom option to set.
+     * @param value The text to set for the option (UTF-8).
+     * @return 0, or -1 for an option this build does not know.
+     */
+    int SetCustomOptionString(std::string option, std::string value);
+
+    /**
+     * @brief Gets the text of a custom option set with SetCustomOptionString.
+     * @param option The custom option to retrieve.
+     * @return The option's text (UTF-8); empty for an option that is not known or not set.
+     */
+    std::string GetCustomOptionString(std::string option);
+
     Config();
     
-
-    Config(const Config& other);
+    std::unique_ptr<Config> Clone() const;
     
     
     
-    DecodingSpeed decodingSpeed{DecodingSpeed::Normal}; /**< The decoding speed - the slower the speed, decoder is more robust and better detecting */
+    DecodingSpeed decodingSpeed{DecodingSpeed::Slow}; /**< The decoding speed - the slower the speed, decoder is more robust and better detecting */
     std::string encodingCharacterSet; /**< Force encoding character set. */
     int maximumResultsCount = 1; /**< The maximum results count to be returned. */
     int duplicatesDelayMs = 0; /**< The duplicates delay in milliseconds. */
@@ -159,8 +182,11 @@ public:
     int enableMisshaped1D = 0; /**< Enable misshaped 1D barcodes. */
     int enableVINRestrictions = 0; /**< Enable VIN mode. */
     int enableComposite = 0; /**< Enable Composite barcodes detection. */
+    std::string matchFilter; /**< Match filter definition for result filtering. */
+    bool returnOnlyMatchedResults = true; /**< Return only results that match the filter. */
     
     std::map<std::string, int> customParams; /**< Custom parameters. */
+    std::map<std::string, std::string> customStringParams; /**< Text custom options (SetCustomOptionString). */
     
     Code25Config code25;
     IATA25Config iata25;
@@ -203,6 +229,7 @@ public:
     KIXConfig kix;
     
     IDDocumentConfig idDocument;
+    OCRTextConfig ocrText;
     
     Formatting formatting {Formatting::Disabled}; /**< The formatting option. */
     
@@ -232,6 +259,7 @@ public:
      * @return The configuration for the specified decoder type.
      */
     SpecificConfig* GetConfigForDecoder(DecoderType decoderType);
+    const SpecificConfig* GetConfigForDecoder(DecoderType decoderType) const;
     
    
     int Handle() { return handle; }
@@ -324,13 +352,19 @@ public:
      */
     void GetRegionOfInterest(float &left, float &top, float &width, float &height);
     
-    virtual ~Config() {}
+    /**
+     * @brief Deletes the config: it leaves the handle map (GetByHandle no longer finds it). No decoding may still use it.
+     */
+    virtual ~Config();
     
 private:
     int lineSharpening = 0;
     int handle;
     NSBarkoder::Rect regionOfInterest;
-    std::map<DecoderType, SpecificConfig*> typeToConfig;
+    
+    Config(const Config& other) = default;
+    Config& operator=(const Config& other) = default;
+   // std::map<DecoderType, SpecificConfig*> typeToConfig;
 };
 
 }

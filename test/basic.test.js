@@ -30,7 +30,7 @@ test('SDK version should be accessible', () => {
     const version = BarkoderSDK.getVersion();
     assert(typeof version === 'string', 'Version should be a string');
     assert(version.length > 0, 'Version should not be empty');
-    assert(version === '1.6.0.2', 'Version should match expected value');
+    assert(version === '1.7.5.33', 'Version should match expected value');
 });
 
 // Test 2: Constants availability
