@@ -56,7 +56,7 @@
   },
   "homepage": "https://barkoder.com",
   "bugs": {
-    "url": "https://github.com/barKoderSDK/barkoder-node-sdk.git/issues"
+    "url": "https://github.com/barKoderSDK/barkoder-node-sdk/issues"
   },
   "dependencies": {
     "node-addon-api": "^7.0.0"
