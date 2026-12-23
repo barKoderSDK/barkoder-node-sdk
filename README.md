@@ -1,31 +1,29 @@
-# @barkoder/barcode-nodejs-scanner
+# barKoder Node.js SDK
 
-High-performance Node.js barcode scanning SDK supporting 40+ barcode formats. Native C++ implementation with JavaScript/TypeScript bindings.
+Read barcodes from images in Node.js on Linux. The package wraps the barKoder barcode library in a native addon,
+with TypeScript types, and reads 39 barcode types: QR, Data Matrix, PDF417, Aztec, the 1D codes, GS1 DataBar and the
+postal codes.
 
 [![npm version](https://badge.fury.io/js/%40barkoder%2Fbarcode-nodejs-scanner.svg)](https://www.npmjs.com/package/@barkoder/barcode-nodejs-scanner)
 
-## Features
+## Requirements
 
-- **40+ Barcode Formats**: QR Code, PDF417, Code128, DataMatrix, UPC/EAN, Code39, Aztec, and many more
-- **High Performance**: Native C++ implementation with optimized scanning algorithms
-- **Cross-Platform**: Supports x86_64 and ARM64 architectures on Linux
-- **TypeScript Support**: Full TypeScript definitions included
-- **Configurable**: Adjustable decoding speed, region of interest, checksum validation
-- **Easy Integration**: Simple API with comprehensive examples
+- **Node.js 22 or later** (22, 24 and 26 are the supported LTS lines)
+- **Linux** on x86_64 or arm64
+- **A C++ compiler, make and Python 3**, for node-gyp to build the addon when the package installs
+- **libcurl development headers**: the library calls barKoder's license server
+- **A barKoder license key**: a free trial key comes from [barkoder.com/trial](https://barkoder.com/trial); for a
+  production key, [ask for a quote](https://barkoder.com/request-quote)
 
-## Supported Barcode Types
+Install the system packages first:
 
-### 2D Codes
-QR, QR Micro, PDF417, PDF417 Micro, DataMatrix, Aztec, Aztec Compact, MaxiCode, DotCode
+```bash
+# Ubuntu / Debian
+sudo apt-get install build-essential python3 libcurl4-openssl-dev
 
-### 1D Codes  
-Code128, Code93, Code39, Code32, Codabar, Code11, MSI, UPC-A, UPC-E, EAN-13, EAN-8
-
-### Industrial Codes
-Code25, Interleaved 2/5, ITF-14, IATA 2/5, Matrix 2/5, Datalogic 2/5, COOP 2/5, Telepen
-
-### Postal Codes
-DataBar (RSS), Australian Post, Royal Mail, KIX, Japanese Post, PostNet, Planet, IMB
+# Amazon Linux, RHEL, Fedora
+sudo dnf install gcc-c++ make python3 libcurl-devel
+```
 
 ## Installation
 
@@ -33,278 +31,162 @@ DataBar (RSS), Australian Post, Royal Mail, KIX, Japanese Post, PostNet, Planet,
 npm install @barkoder/barcode-nodejs-scanner
 ```
 
-### Prerequisites
+The addon is compiled during the install. If you change the Node.js version later, run `npm rebuild`.
 
-- Node.js 16+ 
-- Linux (x86_64 or ARM64)
-- Build tools for native compilation
-- libcurl development headers
+## Quick start
 
-**Install system dependencies:**
-
-```bash
-# Ubuntu/Debian
-sudo apt-get install build-essential libcurl4-openssl-dev
-
-# Amazon Linux/RHEL/CentOS
-sudo dnf install gcc-c++ libcurl-devel
-
-# Or use yum on older systems
-sudo yum install gcc-c++ libcurl-devel
-```
-
-## Quick Start
+`decodeImage` takes the picture as raw 8-bit grayscale pixels, one byte per pixel. Any image library that can give
+you those works; this example uses [sharp](https://www.npmjs.com/package/sharp) (`npm install sharp`):
 
 ```javascript
 const BarkoderSDK = require('@barkoder/barcode-nodejs-scanner');
+const sharp = require('sharp');
 
-// Initialize with your license key
-const result = BarkoderSDK.initialize('YOUR_LICENSE_KEY');
-console.log('SDK Status:', result);
+async function main() {
+    // Keep the key out of your code, for example in an environment variable
+    const status = BarkoderSDK.initialize(process.env.BARKODER_LICENSE_KEY);
+    if (status.startsWith('ERROR:')) throw new Error(status);
 
-// Configure for QR codes
-BarkoderSDK.enableDecoders(['QR', 'PDF417']);
-BarkoderSDK.setDecodingSpeed(BarkoderSDK.constants.DecodingSpeed.Normal);
+    BarkoderSDK.enableDecoders(['QR', 'Datamatrix', 'Code128', 'Ean13']);
+    BarkoderSDK.setDecodingSpeed(BarkoderSDK.constants.DecodingSpeed.Normal);
 
-// Decode from image buffer (grayscale)
-const fs = require('fs');
-// ... load your image as grayscale buffer ...
-const result = BarkoderSDK.decodeImage(imageBuffer, width, height);
+    // The picture as grayscale pixels
+    const { data, info } = await sharp('barcode.png').grayscale().raw().toBuffer({ resolveWithObject: true });
 
-if (result.resultsCount > 0) {
-    console.log('Found barcode:', result.textualData);
-    console.log('Type:', result.barcodeTypeName);
-} else {
-    console.log('No barcodes found');
+    const result = BarkoderSDK.decodeImage(data, info.width, info.height);
+    if (result.resultsCount === 0) {
+        console.log('No barcode found');
+    } else if (result.resultsCount === 1) {
+        console.log(`${result.barcodeTypeName}: ${result.textualData}`);
+    } else {
+        result.results.forEach((r) => console.log(`${r.barcodeTypeName}: ${r.textualData}`));
+    }
 }
+
+main();
 ```
 
-## Configuration File
+Without an image library, [examples/decode-image.js](examples/decode-image.js) reads a 24-bit BMP file and turns it
+into grayscale by hand.
 
-Create a `config.json` file for your application. You can copy the included template:
+## The license key
+
+Pass the key to `initialize`, or keep it in a JSON file and use `initializeFromConfig`:
 
 ```bash
-# Copy the template (included in the package)
 cp node_modules/@barkoder/barcode-nodejs-scanner/config.template.json ./config.json
-
-# Edit with your license key
-nano config.json
 ```
 
 ```json
 {
   "app_name": "my-barcode-app",
-  "license_key": "YOUR_ACTUAL_LICENSE_KEY_HERE", 
-  "description": "My barcode scanning application",
-  "version": "1.0.0"
+  "license_key": "YOUR_LICENSE_KEY_HERE"
 }
 ```
 
-**⚠️ Important**: Never commit your actual license key to version control. Use environment variables or secure configuration management in production.
-
-### Using Configuration File
-
 ```javascript
-// Initialize from config file
-const initResult = BarkoderSDK.initializeFromConfig('./config.json');
-
-if (initResult.success) {
-    console.log('✅ SDK initialized successfully');
-    console.log('App:', initResult.config.app_name);
-} else {
-    console.log('❌ Initialization failed:', initResult.status);
-}
+const init = BarkoderSDK.initializeFromConfig('./config.json');
+if (!init.success) throw new Error(init.status);
 ```
 
-## API Reference
+`initializeFromConfig` sets the process title to `app_name` before it sets the key. Don't commit a real key to
+version control.
 
-### Core Functions
+## Results
 
-#### `BarkoderSDK.getVersion(): string`
-Get the SDK library version.
+`decodeImage` returns an object:
 
-#### `BarkoderSDK.initialize(licenseKey: string): string`
-Initialize SDK with license key.
+| Field | When | Meaning |
+| --- | --- | --- |
+| `resultsCount` | always | How many barcodes were read: 0, 1 or more |
+| `barcodeTypeName`, `textualData` | 0 or 1 result | The barcode type and its text (empty strings with no result) |
+| `results` | 2 or more results | One object per barcode, each with `barcodeTypeName`, `textualData` and its extras |
 
-#### `BarkoderSDK.isInitialized(): boolean`
-Check if SDK is initialized.
+Extra fields that the library returns for a barcode (for example `character_set`) are added next to
+`barcodeTypeName` and `textualData`.
 
-#### `BarkoderSDK.initializeFromConfig(configPath?: string): InitializationResult`
-Initialize SDK using configuration file.
+## API
 
-### Decoder Configuration
+Every call except `getVersion`, `isInitialized`, `loadConfig`, `initializeFromConfig` and `decodeImage` returns a
+string that starts with `SUCCESS:` or `ERROR:`. Decoder settings need `initialize` first.
 
-#### `BarkoderSDK.setEnabledDecoders(decoders: number[]): string`
-Set active barcode types using decoder constants.
+| Call | What it does |
+| --- | --- |
+| `getVersion()` | The barKoder library's version |
+| `initialize(licenseKey)` | Sets the license key |
+| `isInitialized()` | Whether the SDK is initialized (true or false) |
+| `loadConfig(path = './config.json')` | Reads a JSON config file |
+| `initializeFromConfig(path = './config.json')` | Reads the file and sets its `license_key`; returns `{ status, config, success }` |
+| `enableDecoders(names)` | Turns on these barcode types by name (`['QR', 'Code128']`); every other type is off |
+| `setEnabledDecoders(values)` | The same with the numbers from `constants.Decoders` |
+| `setDecodingSpeed(speed)` | `constants.DecodingSpeed`: `Fast` 0, `Normal` 1, `Slow` 2, `Rigorous` 3 (the most thorough) |
+| `setRegionOfInterest(left, top, width, height)` | Reads only this part of the picture, in percent of its size (`0, 0, 100, 100` = all of it) |
+| `decodeImage(buffer, width, height)` | Reads the barcodes in a grayscale picture (see Results) |
 
-```javascript
-const decoders = [
-    BarkoderSDK.constants.Decoders.QR,
-    BarkoderSDK.constants.Decoders.PDF417,
-    BarkoderSDK.constants.Decoders.Code128
-];
-BarkoderSDK.setEnabledDecoders(decoders);
-```
-
-#### `BarkoderSDK.enableDecoders(decoderNames: string[]): string`
-Helper method using decoder names.
-
-```javascript
-BarkoderSDK.enableDecoders(['QR', 'PDF417', 'Code128']);
-```
-
-### Scanning Configuration
-
-#### `BarkoderSDK.setDecodingSpeed(speed: number): string`
-Set performance vs accuracy trade-off.
-
-```javascript
-// Available speeds
-BarkoderSDK.constants.DecodingSpeed.Fast      // 0 - Fastest
-BarkoderSDK.constants.DecodingSpeed.Normal    // 1 - Balanced (default)
-BarkoderSDK.constants.DecodingSpeed.Slow      // 2 - More thorough  
-BarkoderSDK.constants.DecodingSpeed.Rigorous  // 3 - Most thorough
-```
-
-#### `BarkoderSDK.setRegionOfInterest(left, top, width, height): string`
-Set scan area (values 0-100 as percentages).
-
-```javascript
-// Scan full image
-BarkoderSDK.setRegionOfInterest(0, 0, 100, 100);
-
-// Scan center quarter
-BarkoderSDK.setRegionOfInterest(25, 25, 50, 50);
-```
-
-### Image Scanning
-
-#### `BarkoderSDK.decodeImage(imageBuffer: Buffer, width: number, height: number): BarcodeResult`
-Decode barcode from grayscale image buffer.
-
-```javascript
-const result = BarkoderSDK.decodeImage(grayscaleBuffer, imageWidth, imageHeight);
-
-// Single barcode result
-if (result.resultsCount === 1) {
-    console.log('Type:', result.barcodeTypeName);
-    console.log('Data:', result.textualData);
-    console.log('Charset:', result.character_set);
-}
-
-// Multiple barcodes
-if (result.resultsCount > 1) {
-    result.results.forEach((barcode, index) => {
-        console.log(`[${index}] ${barcode.barcodeTypeName}: ${barcode.textualData}`);
-    });
-}
-```
-
-## TypeScript Support
-
-Full TypeScript definitions are included:
+TypeScript types come with the package:
 
 ```typescript
 import BarkoderSDK, { BarcodeResult, DecoderName } from '@barkoder/barcode-nodejs-scanner';
 
 const decoders: DecoderName[] = ['QR', 'PDF417'];
 BarkoderSDK.enableDecoders(decoders);
-
 const result: BarcodeResult = BarkoderSDK.decodeImage(buffer, width, height);
 ```
 
-## Error Handling
+## Barcode types
 
-```javascript
-try {
-    const result = BarkoderSDK.initialize(licenseKey);
-    
-    if (result.startsWith('ERROR:')) {
-        throw new Error(`SDK initialization failed: ${result}`);
-    }
-    
-    // Configure and scan...
-    const scanResult = BarkoderSDK.decodeImage(imageBuffer, width, height);
-    
-} catch (error) {
-    console.error('Barcode scanning error:', error.message);
-}
-```
+The names `enableDecoders` takes:
 
-## Performance Tips
+| Kind | Names |
+| --- | --- |
+| 2D | `QR`, `QRMicro`, `Datamatrix`, `PDF417`, `PDF417Micro`, `Aztec`, `AztecCompact`, `Dotcode`, `MaxiCode` |
+| 1D | `Code128`, `Code93`, `Code39`, `Code32`, `Codabar`, `Code11`, `Msi`, `Telepen` |
+| UPC and EAN | `UpcA`, `UpcE`, `UpcE1`, `Ean13`, `Ean8` |
+| 2 of 5 | `Code25`, `Interleaved25`, `ITF14`, `IATA25`, `Matrix25`, `Datalogic25`, `COOP25` |
+| GS1 DataBar | `Databar14`, `DatabarLimited`, `DatabarExpanded` |
+| Postal | `PostalIMB`, `Postnet`, `Planet`, `AustralianPost`, `RoyalMail`, `KIX`, `JapanesePost` |
 
-1. **Limit enabled decoders** to only those you need
-2. **Use appropriate decoding speed** for your use case
-3. **Set region of interest** to reduce processing area  
-4. **Use appropriate image resolution** (not too high/low)
-5. **Ensure good image quality** (proper lighting, focus)
+## Tips
 
-## Examples
+- Turn on only the barcode types you need: the decoder is faster.
+- Use the region of interest when the barcode is always in the same part of the picture.
+- `Normal` speed suits most pictures; `Slow` and `Rigorous` read damaged or small codes better, more slowly.
+- A sharp, evenly lit picture reads best.
 
-Check the `examples/` directory for complete working examples:
+## Troubleshooting
 
-- `examples/decode-image.js` - Complete image decoding example with BMP support
-- `examples/decode.js` - Basic SDK usage example
+**`initialize` returns `ERROR: ...`**
+- Check that the key is complete and has not expired.
+- The server must reach the internet for the license check.
 
-## Building from Source
+**`Cannot find module '../build/Release/barkoder'`**
+- The addon was not built. Install the system packages above, then run `npm rebuild`.
+
+**No barcode found**
+- Pass grayscale pixels, one byte per pixel, with the picture's real width and height.
+- Check that the barcode's type is enabled.
+- Try `Slow` or `Rigorous` speed.
+
+## Building from source
 
 ```bash
 git clone https://github.com/barKoderSDK/barkoder-node-sdk.git
 cd barkoder-node-sdk
 npm install
-npm run build
 npm test
 ```
 
-## License Requirements
-
-This SDK requires a valid license key from [Barkoder](https://barkoder.com). The license key controls:
-
-- **Barcode format support** - Which formats can be decoded
-- **Usage limits** - Number of scans per period  
-- **Application binding** - Restricts usage to specific applications
-- **Expiration** - License validity period
-
-### Getting a License
-
-1. **Contact Barkoder**: [barkoder.com/request-quote](https://barkoder.com/request-quote)
-2. **Specify your requirements**: Target platform, barcode types, expected volume
-3. **License types available**: Evaluation, Development, Production, Enterprise
-
-## Troubleshooting
-
-### Common Issues
-
-**"SDK initialization failed"**
-- Verify license key is correct and not expired
-- Check that app_name matches license requirements  
-- Ensure internet connectivity for license validation
-
-**"No module named 'BarkoderSDK'"**
-- Run `npm rebuild` to recompile native module
-- Check that all system dependencies are installed
-- Verify Node.js version compatibility (16+)
-
-**"No barcodes found"** 
-- Ensure image is grayscale format
-- Check image quality and barcode visibility
-- Try different decoding speed settings
-- Verify correct decoders are enabled
-
-**Build failures**
-- Install system build dependencies
-- Check libcurl development headers are installed
+`npm test` runs the basic tests and [examples/decode-image.js](examples/decode-image.js); the example needs a
+license key in `config.json`.
 
 ## Support
 
-- **Documentation**: [barkoder.com/docs](https://barkoder.com/docs)
-- **Contact**: [barkoder.com/contact](https://barkoder.com/contact)  
-- **Issues**: [GitHub Issues](https://github.com/barKoderSDK/barkoder-node-sdk/issues)
+- **Documentation:** [the barKoder Linux SDK](https://barkoder.com/docs/v1/linux-sdk-installation), which this
+  package is built on
+- **Questions:** [contact the barKoder team](https://barkoder.com/request-quote)
+- **Issues:** [GitHub Issues](https://github.com/barKoderSDK/barkoder-node-sdk/issues)
 
 ## License
 
-This package contains proprietary Barkoder SDK components. Contact [Barkoder](https://barkoder.com) for licensing information.
-
----
-
-Made with ❤️ by [Barkoder](https://barkoder.com)
+The Node.js wrapper code in this repository is under the ISC license (see [LICENSE](LICENSE)). The barKoder library
+it links is proprietary and needs a barKoder license key.

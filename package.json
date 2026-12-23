@@ -59,14 +59,14 @@
     "url": "https://github.com/barKoderSDK/barkoder-node-sdk/issues"
   },
   "dependencies": {
-    "node-addon-api": "^7.0.0"
+    "node-addon-api": "^8.9.2"
   },
   "devDependencies": {
-    "node-gyp": "^10.0.0",
-    "@types/node": "^20.0.0"
+    "@types/node": "^22.0.0",
+    "node-gyp": "^13.2.0"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=22.0.0"
   },
   "os": [
     "linux"
