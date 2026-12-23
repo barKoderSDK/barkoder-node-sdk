@@ -1,9 +1,8 @@
-# @barkoder/barcode-scanner
+# @barkoder/barcode-nodejs-scanner
 
 High-performance Node.js barcode scanning SDK supporting 40+ barcode formats. Native C++ implementation with JavaScript/TypeScript bindings.
 
-[![npm version](https://badge.fury.io/js/%40barkoder%2Fbarcode-scanner.svg)](https://badge.fury.io/js/%40barkoder%2Fbarcode-scanner)
-[![Node.js CI](https://github.com/barkoder/barkoder-nodejs/workflows/Node.js%20CI/badge.svg)](https://github.com/barkoder/barkoder-nodejs/actions)
+[![npm version](https://badge.fury.io/js/%40barkoder%2Fbarcode-nodejs-scanner.svg)](https://www.npmjs.com/package/@barkoder/barcode-nodejs-scanner)
 
 ## Features
 
@@ -31,7 +30,7 @@ DataBar (RSS), Australian Post, Royal Mail, KIX, Japanese Post, PostNet, Planet,
 ## Installation
 
 ```bash
-npm install @barkoder/barcode-scanner
+npm install @barkoder/barcode-nodejs-scanner
 ```
 
 ### Prerequisites
@@ -57,7 +56,7 @@ sudo yum install gcc-c++ libcurl-devel
 ## Quick Start
 
 ```javascript
-const BarkoderSDK = require('@barkoder/barcode-scanner');
+const BarkoderSDK = require('@barkoder/barcode-nodejs-scanner');
 
 // Initialize with your license key
 const result = BarkoderSDK.initialize('YOUR_LICENSE_KEY');
@@ -86,7 +85,7 @@ Create a `config.json` file for your application. You can copy the included temp
 
 ```bash
 # Copy the template (included in the package)
-cp node_modules/@barkoder/barcode-scanner/config.template.json ./config.json
+cp node_modules/@barkoder/barcode-nodejs-scanner/config.template.json ./config.json
 
 # Edit with your license key
 nano config.json
@@ -206,7 +205,7 @@ if (result.resultsCount > 1) {
 Full TypeScript definitions are included:
 
 ```typescript
-import BarkoderSDK, { BarcodeResult, DecoderName } from '@barkoder/barcode-scanner';
+import BarkoderSDK, { BarcodeResult, DecoderName } from '@barkoder/barcode-nodejs-scanner';
 
 const decoders: DecoderName[] = ['QR', 'PDF417'];
 BarkoderSDK.enableDecoders(decoders);
@@ -250,8 +249,8 @@ Check the `examples/` directory for complete working examples:
 ## Building from Source
 
 ```bash
-git clone <repository-url>
-cd barkoder-nodejs
+git clone https://github.com/barKoderSDK/barkoder-node-sdk.git
+cd barkoder-node-sdk
 npm install
 npm run build
 npm test
@@ -300,7 +299,7 @@ This SDK requires a valid license key from [Barkoder](https://barkoder.com). The
 
 - **Documentation**: [barkoder.com/docs](https://barkoder.com/docs)
 - **Contact**: [barkoder.com/contact](https://barkoder.com/contact)  
-- **Issues**: [GitHub Issues](https://github.com/barkoder/barkoder-nodejs/issues)
+- **Issues**: [GitHub Issues](https://github.com/barKoderSDK/barkoder-node-sdk/issues)
 
 ## License
 
