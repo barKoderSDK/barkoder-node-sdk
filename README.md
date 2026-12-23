@@ -180,8 +180,7 @@ license key in `config.json`.
 
 ## Support
 
-- **Documentation:** [the barKoder Linux SDK](https://barkoder.com/docs/v1/linux-sdk-installation), which this
-  package is built on
+- **Documentation:** [Node.js SDK docs](https://barkoder.com/docs/v1/nodejs): installation and the API reference
 - **Questions:** [contact the barKoder team](https://barkoder.com/request-quote)
 - **Issues:** [GitHub Issues](https://github.com/barKoderSDK/barkoder-node-sdk/issues)
 

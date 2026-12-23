@@ -52,9 +52,9 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "https://github.com/barKoderSDK/barkoder-node-sdk.git"
+    "url": "git+https://github.com/barKoderSDK/barkoder-node-sdk.git"
   },
-  "homepage": "https://barkoder.com",
+  "homepage": "https://barkoder.com/docs/v1/nodejs",
   "bugs": {
     "url": "https://github.com/barKoderSDK/barkoder-node-sdk/issues"
   },
