@@ -2,17 +2,43 @@
  * Barkoder SDK Node.js TypeScript Definitions
  * High-performance barcode scanning SDK for Node.js
  * 
- * @version 1.6.0.2
+ * @version 1.7.6 (barKoder library 1.7.5.33)
  * @author barKoder
  */
+
+export interface Point {
+    x: number;
+    y: number;
+}
+
+/** A barcode's four corners on the picture, in pixels */
+export interface BarcodeLocation {
+    p1: Point;
+    p2: Point;
+    p3: Point;
+    p4: Point;
+}
 
 export interface BarcodeResult {
     resultsCount: number;
     barcodeTypeName: string;
     textualData: string;
     character_set?: string;
+    location?: BarcodeLocation;
     results?: BarcodeResult[];
     [key: string]: any;
+}
+
+export interface RegionOfInterest {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+}
+
+export interface LengthRange {
+    minimum: number;
+    maximum: number;
 }
 
 export interface ConfigObject {
@@ -143,6 +169,11 @@ export interface Constants {
         GS1: 2;
         AAMVA: 3;
         SADL: 4;
+        BCBP: 5;
+    };
+    Code25ChecksumType: {
+        disabled: 0;
+        enabled: 1;
     };
 }
 
@@ -220,6 +251,43 @@ export declare class BarkoderSDK {
      * @param decoderNames Array of decoder names (e.g., ['QR', 'PDF417'])
      */
     static enableDecoders(decoderNames: DecoderName[]): string;
+
+    // 1.7.6: the library's settings. Setters return 'SUCCESS: ...' or 'ERROR: ...'; getters throw before initialize.
+
+    /** How many barcodes decodeImage returns from one picture: 1 to 200 (initialize sets 1) */
+    static setMaximumResultsCount(count: number): string;
+    static getMaximumResultsCount(): number;
+    static getDecodingSpeed(): DecodingSpeed;
+    static getRegionOfInterest(): RegionOfInterest;
+    /** The length range of a barcode type; 0, 0 gives the type's own default */
+    static setLengthRange(decoder: number, minimumLength: number, maximumLength: number): string;
+    static getLengthRange(decoder: number): LengthRange;
+    /** A barcode type's own setting: settingType from constants.SettingType */
+    static setSpecificConfig(decoder: number, settingType: number, value: number): string;
+    static setCode11ChecksumType(type: number): string;
+    static setCode39ChecksumType(type: number): string;
+    static setMsiChecksumType(type: number): string;
+    static setDatamatrixDpmModeEnabled(enabled: boolean): string;
+    static setUpcEanDeblur(value: number): string;
+    static getUpcEanDeblur(): number;
+    static setFormatting(value: number): string;
+    static getFormatting(): number;
+    static setDuplicatesDelayMs(ms: number): string;
+    static getDuplicatesDelayMs(): number;
+    static setEnableMisshaped1D(value: number): string;
+    static getEnableMisshaped1D(): number;
+    static setEnableVINRestrictions(value: number): string;
+    static getEnableVINRestrictions(): number;
+    static setMulticodeCachingEnabled(value: number): string;
+    static getMulticodeCachingEnabled(): number;
+    static setMulticodeCachingDuration(ms: number): string;
+    static getMulticodeCachingDuration(): number;
+    /** What the library says about the license key: keyStatus, keyExpirationDate, isValid and more, as strings */
+    static getLicenseInfo(): Record<string, string>;
+    static isBarcodeTypeLicensed(decoder: number): boolean;
+    static setCustomOption(name: string, value: number): string;
+    static getCustomOption(name: string): number;
+    static setCustomOptionGlobal(name: string, value: number): string;
 }
 
 export default BarkoderSDK;

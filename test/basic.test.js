@@ -107,6 +107,42 @@ test('loadConfig should handle missing file gracefully', () => {
     }
 });
 
+// 1.7.6: the library's settings
+const SETTERS = ['setMaximumResultsCount', 'setLengthRange', 'setSpecificConfig', 'setCode11ChecksumType', 'setCode39ChecksumType',
+    'setMsiChecksumType', 'setDatamatrixDpmModeEnabled', 'setUpcEanDeblur', 'setFormatting', 'setDuplicatesDelayMs',
+    'setEnableMisshaped1D', 'setEnableVINRestrictions', 'setMulticodeCachingEnabled', 'setMulticodeCachingDuration',
+    'setCustomOption', 'setCustomOptionGlobal'];
+const GETTERS = ['getMaximumResultsCount', 'getDecodingSpeed', 'getRegionOfInterest', 'getLengthRange', 'getUpcEanDeblur',
+    'getFormatting', 'getDuplicatesDelayMs', 'getEnableMisshaped1D', 'getEnableVINRestrictions', 'getMulticodeCachingEnabled',
+    'getMulticodeCachingDuration', 'getCustomOption', 'getLicenseInfo', 'isBarcodeTypeLicensed'];
+
+test('The 1.7.6 calls are there', () => {
+    for (const name of SETTERS.concat(GETTERS)) assert(typeof BarkoderSDK[name] === 'function', name + ' should be a function');
+});
+
+test('Before initialize, the new setters answer with an error and the getters throw', () => {
+    if (BarkoderSDK.isInitialized()) return;   // only meaningful while no key is set
+    assert(BarkoderSDK.setMaximumResultsCount(2) === 'ERROR: SDK not initialized', 'setMaximumResultsCount');
+    assert(BarkoderSDK.setSpecificConfig(9, 0, 1) === 'ERROR: SDK not initialized', 'setSpecificConfig');
+    assert(BarkoderSDK.setCustomOption('x', 1) === 'ERROR: SDK not initialized', 'setCustomOption');
+    for (const name of ['getMaximumResultsCount', 'getDecodingSpeed', 'getRegionOfInterest', 'getFormatting']) {
+        assert.throws(() => BarkoderSDK[name](), /SDK not initialized/, name + ' should throw');
+    }
+});
+
+test('The new calls refuse arguments that are not whole numbers or names', () => {
+    assert.throws(() => BarkoderSDK.setMaximumResultsCount(1.5), /whole number/);
+    assert.throws(() => BarkoderSDK.setLengthRange(4, '1', 10), /whole number/);
+    assert.throws(() => BarkoderSDK.setSpecificConfig(9, 0), /whole number/);
+    assert.throws(() => BarkoderSDK.setCustomOption(5, 1), /string/);
+});
+
+test('The new constants', () => {
+    assert(BarkoderSDK.constants.Formatting.BCBP === 5, 'Formatting.BCBP should be 5');
+    assert(BarkoderSDK.constants.Code25ChecksumType.enabled === 1, 'Code25ChecksumType.enabled should be 1');
+    assert(BarkoderSDK.constants.SettingType.multiPartMerge === 3, 'SettingType.multiPartMerge should be 3');
+});
+
 // Summary
 console.log(`\n📊 Test Results:`);
 console.log(`   ✅ Passed: ${testsPassed}`);
