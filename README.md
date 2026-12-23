@@ -2,7 +2,7 @@
 
 Read barcodes from images in Node.js on Linux. The package wraps the barKoder barcode library in a native addon,
 with TypeScript types, and reads 39 barcode types: QR, Data Matrix, PDF417, Aztec, the 1D codes, GS1 DataBar and the
-postal codes.
+postal codes. Version 1.7.5 carries barKoder library 1.7.5.33.
 
 [![npm version](https://badge.fury.io/js/%40barkoder%2Fbarcode-nodejs-scanner.svg)](https://www.npmjs.com/package/@barkoder/barcode-nodejs-scanner)
 
@@ -56,10 +56,8 @@ async function main() {
     const result = BarkoderSDK.decodeImage(data, info.width, info.height);
     if (result.resultsCount === 0) {
         console.log('No barcode found');
-    } else if (result.resultsCount === 1) {
-        console.log(`${result.barcodeTypeName}: ${result.textualData}`);
     } else {
-        result.results.forEach((r) => console.log(`${r.barcodeTypeName}: ${r.textualData}`));
+        console.log(`${result.barcodeTypeName}: ${result.textualData}`);
     }
 }
 
@@ -94,13 +92,14 @@ version control.
 
 ## Results
 
-`decodeImage` returns an object:
+`decodeImage` reads one barcode per picture: `initialize` sets the decoder to return at most one result, at `Normal`
+speed. It returns an object:
 
-| Field | When | Meaning |
-| --- | --- | --- |
-| `resultsCount` | always | How many barcodes were read: 0, 1 or more |
-| `barcodeTypeName`, `textualData` | 0 or 1 result | The barcode type and its text (empty strings with no result) |
-| `results` | 2 or more results | One object per barcode, each with `barcodeTypeName`, `textualData` and its extras |
+| Field | Meaning |
+| --- | --- |
+| `resultsCount` | 0 (no barcode read) or 1 |
+| `barcodeTypeName` | The barcode's type (an empty string with no result) |
+| `textualData` | The barcode's text (an empty string with no result) |
 
 Extra fields that the library returns for a barcode (for example `character_set`) are added next to
 `barcodeTypeName` and `textualData`.

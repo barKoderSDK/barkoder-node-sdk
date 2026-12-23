@@ -14,50 +14,52 @@
 #include <string>
 #include <stdexcept>
 
-#define AZTEC_TYPENAME "Aztec";
-#define AZTEC_COMPACT_TYPENAME "Aztec Compact";
-#define MAXICODE_TYPENAME "MaxiCode";
-#define QR_TYPENAME "QR";
-#define QR_MICRO_TYPENAME "QR Micro";
-#define CODE_128_TYPENAME "Code 128";
-#define CODE_93_TYPENAME "Code 93";
-#define CODE_39_TYPENAME "Code 39";
-#define TELEPEN_TYPENAME "Telepen";
-#define DOTCODE_TYPENAME "Dotcode";
-#define CODE_32_TYPENAME "Code 32";
-#define CODABAR_TYPENAME "Codabar";
-#define CODE_11_TYPENAME "Code 11";
-#define MSI_TYPENAME "MSI";
-#define UPCA_TYPENAME "Upc-A";
-#define UPCE_TYPENAME "Upc-E";
-#define UPCE1_TYPENAME "Upc-E1";
-#define EAN13_TYPENAME "Ean-13";
-#define EAN8_TYPENAME "Ean-8";
-#define PDF417_TYPENAME "PDF 417";
-#define PDF417_MICRO_TYPENAME "PDF 417 Micro";
-#define DATAMATRIX_TYPENAME "Data Matrix";
-#define CODE_25_TYPENAME "Code 25";
-#define INTERLEAVED_25_TYPENAME "Interleaved 2 of 5";
-#define ITF_14_TYPENAME "ITF 14";
-#define IATA_25_TYPENAME "IATA 25";
-#define MATRIX_25_TYPENAME "Matrix 25";
-#define DATALOGIC_25_TYPENAME "Datalogic 25";
-#define COOP_25_TYPENAME "COOP 25";
-#define DATABAR_14_TYPENAME "Databar 14";
-#define DATABAR_LIMITED_TYPENAME "Databar Limited";
-#define DATABAR_EXPANDED_TYPENAME "Databar Expanded";
-#define POSTAL_IMB_TYPENAME "Intelligent Mail";
-#define POSTNET_TYPENAME "Postnet";
-#define PLANET_TYPENAME "Planet";
-#define AUSTRALIAN_POST_TYPENAME "Australian Post";
-#define ROYAL_MAIL_TYPENAME "Royal Mail";
-#define JAPANESE_POST_TYPENAME "Japanese Post";
-#define KIX_TYPENAME "PostNL KIX";
+#define AZTEC_TYPENAME "Aztec"
+#define AZTEC_COMPACT_TYPENAME "Aztec Compact"
+#define MAXICODE_TYPENAME "MaxiCode"
+#define QR_TYPENAME "QR"
+#define QR_MICRO_TYPENAME "QR Micro"
+#define CODE_128_TYPENAME "Code 128"
+#define CODE_93_TYPENAME "Code 93"
+#define CODE_39_TYPENAME "Code 39"
+#define TELEPEN_TYPENAME "Telepen"
+#define DOTCODE_TYPENAME "Dotcode"
+#define CODE_32_TYPENAME "Code 32"
+#define CODABAR_TYPENAME "Codabar"
+#define CODE_11_TYPENAME "Code 11"
+#define MSI_TYPENAME "MSI"
+#define UPCA_TYPENAME "Upc-A"
+#define UPCE_TYPENAME "Upc-E"
+#define UPCE1_TYPENAME "Upc-E1"
+#define EAN13_TYPENAME "Ean-13"
+#define EAN8_TYPENAME "Ean-8"
+#define PDF417_TYPENAME "PDF 417"
+#define PDF417_MICRO_TYPENAME "PDF 417 Micro"
+#define DATAMATRIX_TYPENAME "Data Matrix"
+#define CODE_25_TYPENAME "Code 25"
+#define INTERLEAVED_25_TYPENAME "Interleaved 2 of 5"
+#define ITF_14_TYPENAME "ITF 14"
+#define IATA_25_TYPENAME "IATA 25"
+#define MATRIX_25_TYPENAME "Matrix 25"
+#define DATALOGIC_25_TYPENAME "Datalogic 25"
+#define COOP_25_TYPENAME "COOP 25"
+#define DATABAR_14_TYPENAME "Databar 14"
+#define DATABAR_LIMITED_TYPENAME "Databar Limited"
+#define DATABAR_EXPANDED_TYPENAME "Databar Expanded"
+#define POSTAL_IMB_TYPENAME "Intelligent Mail"
+#define POSTNET_TYPENAME "Postnet"
+#define PLANET_TYPENAME "Planet"
+#define AUSTRALIAN_POST_TYPENAME "Australian Post"
+#define ROYAL_MAIL_TYPENAME "Royal Mail"
+#define JAPANESE_POST_TYPENAME "Japanese Post"
+#define KIX_TYPENAME "PostNL KIX"
 
-#define ID_DOCUMENT_TYPENAME "ID Document";
-#define ID_MRZ_TYPENAME "MRZ";
-#define ID_PICTURE_TYPENAME "Picture";
-#define ID_SIGNATURE_TYPENAME "Signature";
+#define ID_DOCUMENT_TYPENAME "ID Document"
+#define ID_MRZ_TYPENAME "MRZ"
+#define ID_PICTURE_TYPENAME "Picture"
+#define ID_SIGNATURE_TYPENAME "Signature"
+
+#define OCR_TEXT_TYPENAME "OCR Text"
 
 
 namespace NSBarkoder {
@@ -96,10 +98,11 @@ namespace NSBarkoder {
         GS1,
         AAMVA,
         SADL,
+        BCBP,
     };
 
     enum class BarcodeType {
-        Aztec,
+        Aztec = 0,
         AztecCompact,
         QR,
         QRMicro,
@@ -141,11 +144,12 @@ namespace NSBarkoder {
         RoyalMail,
         KIX,
         JapanesePost,
-        MaxiCode
+        MaxiCode,
+        OCRText
     };
 
     enum class DLL_API DecoderType {
-        Aztec,
+        Aztec = 0,
         AztecCompact,
         QR,
         QRMicro,
@@ -184,7 +188,8 @@ namespace NSBarkoder {
         RoyalMail,
         KIX,
         JapanesePost,
-        MaxiCode
+        MaxiCode,
+        OCRText
     };
 
 enum class LengthType {
@@ -199,6 +204,10 @@ enum class LengthType {
     class DLL_API SpecificConfig {
         
     public:
+        
+        const std::string& GetConfigTypeName() const {
+            return configTypeName;
+        }
         
         enum class ChecksumType {
             Disabled,
@@ -742,6 +751,18 @@ public:
             configTypeName = ID_DOCUMENT_TYPENAME;
         }
         virtual ~IDDocumentConfig() {};
+    };
+
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////
+    // OCR Text Config
+    ///////////////////////////////////////////////////////////////////////////////////////////////////
+    class DLL_API OCRTextConfig : public SpecificConfig {
+    public:
+        OCRTextConfig(DecoderType decoderType) : SpecificConfig (decoderType) {
+            configTypeName =  OCR_TEXT_TYPENAME;
+        }
+        virtual ~OCRTextConfig() {};
     };
 }
 

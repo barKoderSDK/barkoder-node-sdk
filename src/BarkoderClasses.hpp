@@ -75,7 +75,8 @@ typedef enum {
     BKRoyalMail,              /**< Royal Mail barcode. */
     BKKIX,                    /**< PostNL KIX barcode. */
     BKJapanesePost,           /**< Japanese post code. */
-    BKMaxiCode                /**< MaxiCode barcode. */
+    BKMaxiCode,                /**< MaxiCode barcode. */
+    BKOCRText
     
 } BKSymbology;
 
@@ -126,6 +127,7 @@ inline std::string SymbologyToString(BKSymbology symbology)
         case BKIDMRZ: return "BKIDMRZ";
         case BKIDPicture: return "BKIDPicture";
         case BKIDSignature: return "BKIDSignature";
+        case BKOCRText: return "BKOCRText";
 
 
     }
@@ -156,6 +158,30 @@ struct BKPoint{
     float y = 0.f;
     float weight = 0.f;
     int valid = 0;
+    BKPoint(float x, float y){
+        this->x = x;
+        this->y = y;
+        this->valid = 1;
+    }
+    BKPoint(){
+        this->x = 0.f;
+        this->y = 0.f;
+        this->valid = 0;
+    }
+};
+
+class BKRange{
+public:
+    int start = -1;
+    int length = -1;
+    BKRange(int start, int length){
+        this->start = start;
+        this->length = length;
+    }
+    BKRange(){
+        this->start = -1;
+        this->length = -1;
+    }
 };
 
 typedef struct {
@@ -169,6 +195,14 @@ struct BKDot {
     float size;
     float quality = 0;
     int threshold;
+    BKDot(){
+        x = 0.f;
+        y = 0.f;
+        black = 0;
+        size = 0.f;
+        quality = 0;
+        threshold = 0;
+    }
 } ;
 
 /**
@@ -194,6 +228,8 @@ public:
     std::vector<BKPoint> polygonLocation; /**< The location of the barcode as a polygon. */
     int gs1 = 0; /**< GS1 compliance value. */
     int linkageFlag = 0; /**< Linkage flag for composite barcodes */
+    
+    float confidence = 0; /**< Confidence score of the barcode decoding. */
     
     std::unordered_map<std::string, std::string> extra; /**< Extra data associated with the barcode result. */
     
@@ -232,6 +268,7 @@ public:
     BKPoint locationCenter; /**< The center point of the barcode location. */
     int isCached; /**< Flag indicating whether the result is cached. */
     int templateMatching = 0; /**< Flag indicating whether template matching was used. */
+    bool isMatched = true; /**< Flag indicating whether the result matches the configured filter. */
 };
 
 
