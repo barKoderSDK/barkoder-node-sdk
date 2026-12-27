@@ -2,7 +2,7 @@
  * Barkoder SDK Node.js TypeScript Definitions
  * High-performance barcode scanning SDK for Node.js
  * 
- * @version 1.7.6 (barKoder library 1.7.5.33)
+ * @version 1.7.7 (barKoder library 1.7.5.33)
  * @author barKoder
  */
 
