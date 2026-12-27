@@ -1,6 +1,6 @@
 {
   "name": "@barkoder/barcode-nodejs-scanner",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "High-performance Node.js barcode scanning SDK supporting 40+ barcode formats",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -14,7 +14,7 @@
     "src/",
     "binding.gyp",
     "README.md",
-    "LICENSE",
+    "LICENSE.txt",
     "config.template.json"
   ],
   "scripts": {
@@ -50,7 +50,7 @@
     "name": "barKoder",
     "url": "https://barkoder.com"
   },
-  "license": "ISC",
+  "license": "SEE LICENSE IN LICENSE.txt",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/barKoderSDK/barkoder-node-sdk.git"

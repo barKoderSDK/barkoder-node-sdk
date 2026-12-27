@@ -2,7 +2,7 @@
 
 Read barcodes from images in Node.js on Linux. The package wraps the barKoder barcode library in a native addon,
 with TypeScript types, and reads 39 barcode types: QR, Data Matrix, PDF417, Aztec, the 1D codes, GS1 DataBar and the
-postal codes. Version 1.7.6 carries barKoder library 1.7.5.33 and exposes the library's settings: several barcodes
+postal codes. Version 1.7.7 carries barKoder library 1.7.5.33 and exposes the library's settings: several barcodes
 per picture, the corners of each barcode, length ranges, checksum and DPM settings, formatting, the license's details
 and custom options.
 
@@ -258,5 +258,7 @@ BARKODER_LICENSE_KEY=your-key npm run test:decode
 
 ## License
 
-The Node.js wrapper code in this repository is under the ISC license (see [LICENSE](LICENSE)). The barKoder library
-it links is proprietary and needs a barKoder license key.
+This package, with the barKoder library it contains, is proprietary software of barKoder OOD, licensed under the
+[barKoder End User License Agreement](https://barkoder.com/eula). See [LICENSE.txt](LICENSE.txt), which also lists the
+open-source components in the library. You need a barKoder license key to use it;
+[a trial key is free](https://barkoder.com/trial).
